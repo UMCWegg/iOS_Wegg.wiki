@@ -7,32 +7,14 @@
 struct User: Codable {
     let email: String
     let password: String
-    let marketingAgree: Bool
-    let accountId: String
-    let name: String
-    let job: String
-    let reason: String
-    let phone: String
-    let alarm: Bool
-    let contact: [Contact]
-    
-    struct Contact: Codable {
-        let contactName: String
-        let phone: String
-    }
+    ...
 }
 
 struct SignupResponse: Codable {
     let isSuccess: Bool
     let code: String
     let message: String
-    let result: SignupResult
-    
-    struct SignupResult: Codable {
-        let userId: Int
-        let createdAt: String
-        let existingUsers: [Int]
-    }
+    ...
 }
 ```
 
