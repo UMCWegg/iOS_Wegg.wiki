@@ -1,5 +1,3 @@
-# APIManager 사용법
-
 ## 기본 구조
 `APIManager`는 Moya를 기반으로 API 요청을 관리합니다.
 
