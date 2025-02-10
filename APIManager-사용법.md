@@ -4,16 +4,11 @@
 ## 사용 예제
 ### 1. Body 파라미터에 알맞게 구조체 정의
 ```swift
-struct User: Codable {
-    let email: String
-    let password: String
+struct ScheduleSearchRequest: Encodable {
     ...
 }
 
-struct SignupResponse: Codable {
-    let isSuccess: Bool
-    let code: String
-    let message: String
+struct ScheduleSearchResponse: Decodable {
     ...
 }
 ```
@@ -21,10 +16,10 @@ struct SignupResponse: Codable {
 ### 2. `APIConstants`에 URL 추가
 ```swift
 struct APIConstants {
-    static let baseURL = "http://3.38.86.106:8080"
+    static let baseURL = "{YOUR_URL}"
     
-    struct User {
-        static let signup = "/users/signup"
+    struct Map {
+        static let schedulePlaceSearchURL = "/maps/plans/search"
     }
 }
 ```
@@ -32,11 +27,11 @@ struct APIConstants {
 ### 3.`TargetType` 정의
 #### Services/API/Targets 아래에 각자 필요한 `TargetType` 정의
 ```swift
-enum UserTargetType {
+enum ScheduleTargetType {
     case emailSignup(user: User)
 }
 
-extension UserTargetType: TargetType {
+extension ScheduleTargetType: TargetType {
     var baseURL: URL {
         guard let url = URL(string: APIConstants.baseURL) else {
             fatalError("Invalid base URL")
@@ -44,61 +39,43 @@ extension UserTargetType: TargetType {
         return url
     }
     
-    var path: String {
-        switch self {
-        case .emailSignup:
-            return APIConstants.User.signup
-        }
-    }
-    
-    var method: Moya.Method {
-        switch self {
-        case .emailSignup:
-            return .post
-        }
-    }
-    
-    var task: Moya.Task {
-        switch self {
-        case .emailSignup(let user):
-            return .requestJSONEncodable(user)
-        }
-    }
-    
-    var headers: [String: String]? {
-        return ["Content-Type": "application/json"]
-    }
+    ...
 }
 ```
 
 ### 4. API 요청
 ```swift
-let apiManager: APIManagerProtocol = APIManager()
-    
-// 회원가입 요청 예제
-let user = User(
-    email: "test@example.com",
-    password: "password123",
-    marketingAgree: true,
-    accountId: "user123",
-    name: "weggy",
-    job: "EMPLOYEE",
-    reason: "To join the platform",
-    phone: "9876543210",
-    alarm: true,
-    contact: [
-        .init(contactName: "weggy friend", phone: "1234567890")
-    ]
+extension APIManager {
+    func searchPlace(
+        request: ScheduleSearchRequest,
+        completion: @escaping (Result<ScheduleSearchResponse, APIError>) -> Void
+    ) {
+        self.request(
+            target: ScheduleTargetType.searchPlace(request: request),
+            completion: completion
+        )
+    }
+}
+
+// APIManager 사용 예시
+let apiManager = APIManager()
+// 특정 쿠키를 직접 저장
+apiManager.setCookie(
+    value: "{Cookie}"
 )
-    
-apiManager.request(
-    target: UserTargetType.emailSignup(user: user)
-) { (result: Result<SignupResponse, APIError>) in
+// 저장된 쿠키 확인
+let searchRequest = ScheduleSearchRequest(
+    keyword: "스타벅스",
+    latitude: "37.60635",
+    longitude: "127.04425"
+)
+
+apiManager.searchPlace(request: searchRequest) { result in
     switch result {
     case .success(let response):
-        print("Signup Success:", response)
+        print("✅ 장소 검색 성공: \(response.result.placeList)")
     case .failure(let error):
-        print("Signup Failed:", error)
+        print("❌ 장소 검색 실패: \(error)")
     }
 }
 ```
