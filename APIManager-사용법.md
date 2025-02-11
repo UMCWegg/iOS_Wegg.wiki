@@ -45,17 +45,6 @@ extension ScheduleTargetType: TargetType {
 
 ### 4. API 요청
 ```swift
-extension APIManager {
-    func searchPlace(
-        request: ScheduleSearchRequest,
-        completion: @escaping (Result<ScheduleSearchResponse, APIError>) -> Void
-    ) {
-        self.request(
-            target: ScheduleTargetType.searchPlace(request: request),
-            completion: completion
-        )
-    }
-}
 
 // APIManager 사용 예시
 let apiManager = APIManager()
@@ -63,19 +52,18 @@ let apiManager = APIManager()
 apiManager.setCookie(
     value: "{Cookie}"
 )
-// 저장된 쿠키 확인
-let searchRequest = ScheduleSearchRequest(
-    keyword: "스타벅스",
-    latitude: "37.60635",
-    longitude: "127.04425"
+
+let request = HotplacesRequest(
+    minX: 37.00
+    ...
 )
 
-apiManager.searchPlace(request: searchRequest) { result in
-    switch result {
-    case .success(let response):
-        print("✅ 장소 검색 성공: \(response.result.placeList)")
-    case .failure(let error):
-        print("❌ 장소 검색 실패: \(error)")
+Task {
+    do {
+        let response: HotPlacesResponse = try await apiManager.request(target: HotPlacesAPI.getHotPlaces(request: request))
+                print("✅ 성공: \(response.result.hotPlaceList)")
+    } catch {
+        print("❌ 실패: \(error)")
     }
 }
 ```
