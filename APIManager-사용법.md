@@ -48,7 +48,9 @@ extension ScheduleTargetType: TargetType {
 
 // APIManager 사용 예시
 let apiManager = APIManager()
-// 특정 쿠키를 직접 저장
+
+// 특정 쿠키를 직접 저장(임시 사용)
+// 베텔이 로그인 구현 다하면 자동 저장되므로 이후 필요x
 apiManager.setCookie(
     value: "{Cookie}"
 )
